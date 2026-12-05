@@ -23,7 +23,7 @@ than by re-exporting a self-resolved `.lib`, and declares its stratum explicitly
 roster's stratum declaration is total by design: "a member with no entry here is a build error, never
 a member of an implicit residue bucket". The ruled timing was that the entry lands **with the first
 content migration, in the same batch**, and it did. Either entry works: `inputs.gen-assemble.lib`
-applied to a substrate, or the hub's `mkGenLibs` binding.
+applied to a substrate, or the hub's `gen.lib.roster.assemble`.
 
 ## Not this library's job
 
