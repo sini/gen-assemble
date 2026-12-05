@@ -36,17 +36,34 @@ let
   # set (den-hoag-7jltk): every assertion kept, none of gen-prelude's wording copied.
   inherit (prelude) refusals;
 
+  forced = v: builtins.deepSeq v v;
+  contributionUnknown =
+    name: keys:
+    "gen-assemble: the contribution `${name}` offers ${builtins.toJSON keys}, which this protocol does not carry. "
+    + "The record is total over ${
+      builtins.toJSON [
+        "name"
+        "nodes"
+        "parentGraph"
+        "importGraph"
+        "edgeGraphs"
+        "decls"
+        "kindById"
+      ]
+    }, and an unknown key is refused here rather than dropped, because a dropped key is a layer's "
+    + "content vanishing with nothing said.";
+
   # `genAssembleUnmet` is this library over `gen-scope` pinned one commit before the declared vertex
-  # order landed — at that pin the substrate does not publish `buildRoots` at all, so the ENTRY check
-  # (`publishes-buildRoots`) is the one unmet precondition, and the three checks it gates are correctly
+  # order landed — at that pin the substrate does not publish `mkRoots` at all, so the ENTRY check
+  # (`publishes-mkRoots`) is the one unmet precondition, and the three checks it gates are correctly
   # UNEVALUATED rather than reported as additional failures (`ci/tests/protocol.nix`'s own
   # `test-an-unevaluable-probe-is-not-reported-as-a-failing-property` is the live control for that
   # half). `require` never forces the contribution list before it throws — the check is a property of
   # the pinned substrate, not of what is being assembled — so an empty list reaches the same message.
   unmetSubstrateNamesTheRecord =
     "gen-assemble: the pinned gen-scope does not meet 1 of this library's 1 substrate preconditions, "
-    + "so an assembly built on it would be wrong with no diagnostic. publishes-buildRoots: the substrate "
-    + "must publish `buildRoots` — a pin predating it carries the retired constructor, whose result "
+    + "so an assembly built on it would be wrong with no diagnostic. publishes-mkRoots: the substrate "
+    + "must publish `mkRoots` — a pin predating it carries the retired constructor, whose result "
     + "is a bare node map with no declared order in it, so nothing downstream can read an order that "
     + "was never returned. Move the `scope` pin to a substrate where these hold.";
 in
@@ -108,6 +125,33 @@ in
     test-union-non-set-argument-names-the-door = {
       expr = genAssemble.union 1;
       expectedError.msg = exactly (refusals.optionsNotASet "gen-assemble.union" [ "strategies" ] 1);
+    };
+
+    # ── THE CONTRIBUTION'S PRIOR KEYS (den-hoag-7gp66 P3 L2, rows 10 and 11, F2) ──
+    # A contribution declares its members under `nodes` and their kinds under `kindById`, the field
+    # `mkRoots` takes. The prior keys are not aliases: each is an unknown key of the closed record,
+    # refused by name with the protocol's plain text.
+    test-a-contribution-offering-types-is-refused-by-name = {
+      expr = forced (
+        genAssemble.union { } [
+          {
+            name = "layer";
+            types.a = "host";
+          }
+        ]
+      );
+      expectedError.msg = exactly (contributionUnknown "layer" [ "types" ]);
+    };
+    test-a-contribution-offering-vertices-is-refused-by-name = {
+      expr = forced (
+        genAssemble.union { } [
+          {
+            name = "layer";
+            vertices = [ "a" ];
+          }
+        ]
+      );
+      expectedError.msg = exactly (contributionUnknown "layer" [ "vertices" ]);
     };
   };
 }

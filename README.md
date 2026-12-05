@@ -129,14 +129,14 @@ discriminate this name from the rival it was run against. Contract-naming carrie
   a layer's content vanishing with nothing said. The refusal is a property of the *constructor*, not
   of a later scan, so the contribution the protocol cannot honour never forms.
 
-- **Membership is declared, and it combines by set union.** A contribution's `vertices` are the ids
+- **Membership is declared, and it combines by set union.** A contribution's `nodes` are the ids
   that layer declares to be members of the assembly, whether or not any relation holds of them. They
   are carried as one isolated vertex per id, overlaid — so the *same* commutative, associative,
   idempotent monoid the rest of the shape half rests on supplies the union, and no ordering rule is
   owed: two layers declaring one id declare one member, and which declared it first is not
   observable. A declared id that no relation contains is a root.
 
-- **An id no layer declared is REFUSED, by name — and `vertices` is the only thing that says which
+- **An id no layer declared is REFUSED, by name — and `nodes` is the only thing that says which
   nodes exist.** A node a contribution merely *mentions* is not thereby a member, and the difference
   is invisible downstream: naming an id nobody declared **invents** that node and the assembly widens
   with nothing said. The check ranges over every id a contribution names, across the **three channels
@@ -149,14 +149,14 @@ discriminate this name from the rival it was run against. Contract-naming carrie
     every `edgeGraphs` label), reading **both** sides, because an edge *from* an undeclared id
     invents it by the identical construction that an edge *to* one does.
   - **Graph vertex sets** — the *isolated* members, meaning those no edge touches; the substrate
-    absorbs a graph's vertices whether or not any edge holds of them. Endpoints belong to the channel
+    absorbs a graph's nodes whether or not any edge holds of them. Endpoints belong to the channel
     above and are **subtracted**, so the two shape channels partition rather than report one id twice
     — load-bearing, because the substrate's `edge` puts both of its endpoints into the vertex set too.
-  - **Content keys** — every key of `decls` and `types`; the constructor derives its node set from
+  - **Content keys** — every key of `decls` and `kindById`; the constructor derives its node set from
     the content records as well as from the graph.
 
   Checking the vertex set does **not** make it a second declaration, and holding those two readings
-  apart is what lets both stand. To *declare* is to say a node is a member, and `vertices` remains
+  apart is what lets both stand. To *declare* is to say a node is a member, and `nodes` remains
   the only key that does it; a graph's vertex set is a *mention that must be backed by a declaration*.
   Reading a mention as a declaration would make the check agree with every edge it exists to refuse.
   The consequence is taken with eyes open: `parentGraph = scope.vertex id` for an undeclared id is a
@@ -207,7 +207,7 @@ genAssemble = inputs.gen-assemble.lib {
 
 # `assemble { kinds?; strategies?; strict?; } contributions` — the options first, the contributions last.
 genAssemble.assemble {
-  # THE FRAMEWORK'S VOCABULARY, one per assembly — not an eighth contribution key. A `types` entry
+  # THE FRAMEWORK'S VOCABULARY, one per assembly — not an eighth contribution key. A `kindById` entry
   # is what ONE LAYER says about ONE NODE; the registry is the kind set those names are declared in,
   # carrying the `below` relation they are ranked in, so it belongs to the assembly rather than to a
   # layer — a per-layer registry would need those relations merged with no order semantics to settle
@@ -219,13 +219,13 @@ genAssemble.assemble {
     name = "hosts"; # required: every refusal this protocol makes is stated in it
     # The members this layer declares. Every id an edge below names must be declared HERE or by
     # another contribution — an undeclared endpoint is refused, naming this layer and the id.
-    vertices = [ "host:web1" "host:db1" "env:prod" ];
+    nodes = [ "host:web1" "host:db1" "env:prod" ];
     parentGraph = scope.edge {
       from = "host:web1";
       to = "env:prod";
     };
     decls."host:web1" = { tier = "base"; };
-    types."host:web1" = "host"; # the per-node FACT, declared in the vocabulary above
+    kindById."host:web1" = "host"; # the per-node FACT, declared in the vocabulary above
   }
 ]
 ```

@@ -26,12 +26,12 @@ let
   layers = [
     {
       name = "p";
-      vertices = [ "a" ];
+      nodes = [ "a" ];
       decls.a.v = [ 1 ];
     }
     {
       name = "q";
-      vertices = [ "a" ];
+      nodes = [ "a" ];
       decls.a.v = [ 2 ];
     }
   ];

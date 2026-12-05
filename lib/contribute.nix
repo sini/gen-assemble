@@ -12,14 +12,14 @@
 #   commutative, associative and idempotent, so which layer went first cannot change the node set or
 #   the edge relations. A boundary mark is structural, and shape must not depend on arrival.
 #
-#   CONTENT — `decls`, `types`, and the VERTEX SEQUENCE — arrives as an ORDERED list and folds by
+#   CONTENT — `decls`, `kindById`, and the VERTEX SEQUENCE — arrives as an ORDERED list and folds by
 #   POSITIONAL AUTHORITY. The substrate's fold is an ordered fold with no strength lattice, and an
 #   ordered contribution list is plain data. So two layers contributing `decls` for one node is NOT
 #   an error: they are handed over in the declared order and the fold settles them.
 #
 # ★ THE VERTEX SEQUENCE IS CONTENT, and that classification is what makes this protocol compose with
 # the constructor's published order. The sequence is derived from graph-shaped inputs but it is
-# carried like content: it rides this ordered list, exactly as `decls` and `types` do. Permuting the
+# carried like content: it rides this ordered list, exactly as `decls` and `kindById` do. Permuting the
 # list moves the sequence while leaving the node set and every node value untouched — which is why
 # the commutative-union ruling above stands unchanged.
 #
@@ -34,13 +34,13 @@
 # said, entered through the front door. The refusal is therefore a property of the CONSTRUCTOR and
 # not of a later scan, so the bad intermediate never forms.
 #
-# ★ MEMBERSHIP IS DECLARED, AND IT IS ITS OWN HALF OF THE SHAPE. A contribution's `vertices` are the
+# ★ MEMBERSHIP IS DECLARED, AND IT IS ITS OWN HALF OF THE SHAPE. A contribution's `nodes` are the
 # ids that layer declares to be members of the assembly, whether or not any relation holds of them.
 # They combine by the same commutative union as every other piece of shape — one isolated vertex per
 # id, overlaid — so the declared member set across contributions is a SET UNION with no ordering
 # rule required.
 #
-# ★ AND `vertices` IS THE ONLY THING THAT SAYS WHICH NODES EXIST. EVERY ID A CONTRIBUTION NAMES IS
+# ★ AND `nodes` IS THE ONLY THING THAT SAYS WHICH NODES EXIST. EVERY ID A CONTRIBUTION NAMES IS
 # CHECKED AGAINST THE DECLARED MEMBER UNION AT THIS BOUNDARY, UNCONDITIONALLY, OVER ALL THREE
 # CHANNELS BY WHICH AN ID CAN REACH THE ASSEMBLY:
 #
@@ -49,7 +49,7 @@
 #   GRAPH VERTICES   — the ISOLATED members of every contributed graph's vertex set, meaning those
 #                      no edge touches; the endpoints are the channel above and are subtracted, so
 #                      the two partition instead of double-reporting one id.
-#   CONTENT KEYS     — every key of `decls` and of `types`.
+#   CONTENT KEYS     — every key of `decls` and of `kindById`.
 #
 # Those three exhaust what the constructor reads to build its node set, which is what makes the
 # universal above a PROPERTY OF THIS BOUNDARY rather than an aspiration. Each is armed in CI against
@@ -60,12 +60,12 @@
 #
 # ★ A MENTION IS NOT A DECLARATION, AND CHECKING THE VERTEX SET DOES NOT MAKE IT ONE. The two
 # readings are what let both halves hold at once. To DECLARE is to say a node is a member, and
-# `vertices` remains the only key that does it: reading a graph's vertex set as a declaration would
+# `nodes` remains the only key that does it: reading a graph's vertex set as a declaration would
 # make this check agree with every edge it was written to refuse, since the substrate's `edge` puts
 # both of its endpoints into that vertex set. Reading it instead as a MENTION THAT MUST BE BACKED BY
 # A DECLARATION closes the channel and leaves the declaring key sole. The consequence is taken with
 # eyes open: `parentGraph = scope.vertex id` for an id no layer declared is a REFUSAL, and the fix
-# is to declare the id in some contribution's `vertices`.
+# is to declare the id in some contribution's `nodes`.
 {
   prelude,
   scope,
@@ -90,18 +90,18 @@ let
   # a layer contributing containment, it stops a layer smuggling containment in under a name the
   # substrate privileges, where it would displace what another layer declared.
   #
-  # `vertices` is the DECLARED-MEMBERSHIP CARRIER: the ids a contribution declares to be members of
+  # `nodes` is the DECLARED-MEMBERSHIP CARRIER: the ids a contribution declares to be members of
   # the assembly, independent of any relation holding of them. It is a list of ids and not a graph
   # because membership is what a layer knows about itself — a layer enumerates what it brings, and
   # whether anything contains it is a separate declaration another layer may make.
   contributionKeys = [
     "name"
-    "vertices"
+    "nodes"
     "parentGraph"
     "importGraph"
     "edgeGraphs"
     "decls"
-    "types"
+    "kindById"
   ];
 
   # THE VALIDATING CONSTRUCTOR. It refuses rather than repairs, and it refuses at the point of
@@ -134,12 +134,12 @@ let
     else
       {
         inherit (c) name;
-        vertices = c.vertices or [ ];
+        nodes = c.nodes or [ ];
         parentGraph = c.parentGraph or scope.empty;
         importGraph = c.importGraph or scope.empty;
         edgeGraphs = c.edgeGraphs or [ ];
         decls = c.decls or { };
-        types = c.types or { };
+        kindById = c.kindById or { };
       };
 
   # THE DECLARED MEMBER SET, CARRIED INTO THE SHAPE. One isolated vertex per declared id, overlaid —
@@ -153,7 +153,7 @@ let
   # SYMMETRIC. A declared id that no relation mentions is fine — that is a root, and enumerating
   # what a layer brings without relating it is what the key is for. An edge endpoint that no
   # contribution declared is refused.
-  declaredMembers = c: scope.overlays (map scope.vertex c.vertices);
+  declaredMembers = c: scope.overlays (map scope.vertex c.nodes);
 
   # THE DECLARED MEMBER UNION AS A LOOKUP TABLE. Membership is a set question asked once per edge
   # endpoint, so the union is indexed rather than searched: scanning a list per endpoint would make
@@ -167,7 +167,7 @@ let
         map (id: {
           name = id;
           value = true;
-        }) c.vertices
+        }) c.nodes
       ) cs
     );
 
@@ -259,7 +259,7 @@ let
   # reach the assembly, closed on the same construction and against the same global index.
   #
   # ★ A GRAPH'S VERTEX SET IS A CHANNEL IN ITS OWN RIGHT. The substrate's node set absorbs a graph's
-  # vertices whether or not any edge touches them, so a lone `vertex` overlaid into a contributed
+  # nodes whether or not any edge touches them, so a lone `vertex` overlaid into a contributed
   # graph invents a node exactly as an undeclared endpoint or an undeclared content key does. It was
   # measured doing so, on a green evaluation, which is why this is a refusal and not a note.
   #
@@ -268,7 +268,7 @@ let
   # DECLARE is to say a node is a member; the vertex set says only that an id was mentioned. Reading
   # a mention as a declaration would make the check agree with every edge it exists to refuse, since
   # the same union puts every mentioned endpoint into the vertex set. Reading it as a MENTION THAT
-  # MUST BE BACKED BY A DECLARATION keeps `vertices` the sole declaring key and closes the channel.
+  # MUST BE BACKED BY A DECLARATION keeps `nodes` the sole declaring key and closes the channel.
   # The consequence is taken with eyes open: `parentGraph = scope.vertex id` for an id no layer
   # declared is now a refusal, and the fix is to declare the id.
   undeclaredGraphVerticesOf =
@@ -289,7 +289,7 @@ let
               inherit (r) label;
               inherit id;
             }
-          ) r.graph.vertices
+          ) r.graph.nodes
         ) (relationsOf c)
       ) cs
     );
@@ -300,7 +300,7 @@ let
   # fact the finding carries rather than a string the message hard-codes twice.
   contentFamilies = [
     "decls"
-    "types"
+    "kindById"
   ];
 
   # THE UNDECLARED-CONTENT-KEY FACTS AS DATA, on the construction the endpoint facts use and against
@@ -413,9 +413,9 @@ let
       # An id a contribution names that is not in the declared member union is refused by name, over
       # all THREE channels by which an id can reach the assembly: an EDGE ENDPOINT, naming the
       # contributing layer, the edge label and the missing id; an ISOLATED GRAPH VERTEX, naming the
-      # layer, the graph it arrived in and the missing id; and a `decls` or `types` KEY, naming the
+      # layer, the graph it arrived in and the missing id; and a `decls` or `kindById` KEY, naming the
       # layer, the family and the missing id. Between them they exhaust what the constructor reads
-      # to build its node set, which is what turns "`vertices` is the only thing that says which
+      # to build its node set, which is what turns "`nodes` is the only thing that says which
       # nodes exist" from an aspiration into a property of this boundary.
       #
       # ★ IT IS UNCONDITIONAL, AND IT IS UNCONDITIONAL BY CONSTRUCTION RATHER THAN BY DEFAULT. The
@@ -458,7 +458,7 @@ let
         if findings == [ ] then
           result
         else
-          throw "gen-assemble: ${prelude.concatStringsSep "; " findings}. Membership is DECLARED: a contribution's `vertices` is the only thing that says which nodes exist, and every id a contribution names — an edge endpoint, a graph's isolated vertex, or a `decls`/`types` key — is checked against what every layer declared, because the node set absorbs them alike. So an id no layer declared is a node the contribution invents, admitted with nothing said. Declare the id in some contribution's `vertices` — any layer's will do, since one layer may relate, or say something about, what another declared — or drop the edge, vertex or entry that names it.";
+          throw "gen-assemble: ${prelude.concatStringsSep "; " findings}. Membership is DECLARED: a contribution's `nodes` is the only thing that says which nodes exist, and every id a contribution names — an edge endpoint, a graph's isolated vertex, or a `decls`/`kindById` key — is checked against what every layer declared, because the node set absorbs them alike. So an id no layer declared is a node the contribution invents, admitted with nothing said. Declare the id in some contribution's `nodes` — any layer's will do, since one layer may relate, or say something about, what another declared — or drop the edge, vertex or entry that names it.";
 
       # SHAPE: commutative union. The result is a graph, and which layer went first is not
       # observable in the node set or the edge relations.
@@ -486,8 +486,8 @@ let
         field = "decls";
         inherit cs strategies;
       };
-      types = foldContent {
-        field = "types";
+      kindById = foldContent {
+        field = "kindById";
         inherit cs strategies;
       };
     };
@@ -498,12 +498,12 @@ let
   # ★ AN ID NO LAYER CONTRIBUTED A VALUE FOR IS ABSENT FROM THE RESULT, NOT PRESENT AND EMPTY. A
   # `null` entry means "this layer does not contribute", so an id whose every entry is `null` has no
   # layers — and folding the empty layer list answers `{ }`, which is a VALUE. That difference is
-  # read downstream: the substrate's `types` filter keeps `{ }` and reads it as a declared kind,
+  # read downstream: the substrate's `kindById` filter keeps `{ }` and reads it as a declared kind,
   # telling the author they declared a kind named `{ }` when they declared none. The repair is here
-  # and covers BOTH content families, because the defect is this fold's and not `types`': a special
-  # case for `types` would leave `decls` minting the same present-empty out of an absence.
+  # and covers BOTH content families, because the defect is this fold's and not `kindById`': a special
+  # case for `kindById` would leave `decls` minting the same present-empty out of an absence.
   #
-  # It cannot lose a vertex, by construction rather than by survey: `decls` and `types` keys are a
+  # It cannot lose a vertex, by construction rather than by survey: `decls` and `kindById` keys are a
   # vertex source, but an id known ONLY from a content key is already refused by the declared-
   # membership check, which ranges over the raw contributions before anything reaches this fold.
   foldContent =

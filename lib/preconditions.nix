@@ -21,13 +21,13 @@ let
   # Probing a property of a function that is not there raises a bare missing-attribute error from
   # inside the probe, which is exactly the undiagnosed failure these checks exist to replace — so
   # every probe below is guarded on the entry existing, and its absence is itself a named finding.
-  hasConstructor = scope ? buildRoots;
+  hasConstructor = scope ? mkRoots;
 
   # Does a contribution offering a reserved label survive to the node set, or is it refused?
   reservedLabelIsRefused =
     hasConstructor
     && !(builtins.tryEval (
-      builtins.deepSeq (scope.buildRoots {
+      builtins.deepSeq (scope.mkRoots {
         parentGraph = scope.edge {
           from = "a";
           to = "root";
@@ -49,7 +49,7 @@ let
     let
       probe = builtins.tryEval (
         assert hasConstructor;
-        (scope.buildRoots {
+        (scope.mkRoots {
           parentGraph = scope.overlays [
             (scope.vertex "b")
             (scope.vertex "a")
@@ -78,8 +78,8 @@ let
   # comes first and stands alone; the properties it gates are only asserted where they can be read.
   entryCheck = {
     met = hasConstructor;
-    record = "publishes-buildRoots";
-    property = "the substrate must publish `buildRoots` — a pin predating it carries the retired constructor, whose result is a bare node map with no declared order in it, so nothing downstream can read an order that was never returned";
+    record = "publishes-mkRoots";
+    property = "the substrate must publish `mkRoots` — a pin predating it carries the retired constructor, whose result is a bare node map with no declared order in it, so nothing downstream can read an order that was never returned";
   };
 
   gatedChecks = [

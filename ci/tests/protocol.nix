@@ -35,7 +35,7 @@ let
   # so a refusal that lost that legality would take most of this file down with it.
   base = {
     name = "base";
-    vertices = [
+    nodes = [
       (mkId "host" "web1")
       (mkId "env" "prod")
       (mkId "group" "www")
@@ -59,13 +59,13 @@ let
         region = "eu";
       };
     };
-    types = {
+    kindById = {
       ${mkId "host" "web1"} = "host";
     };
   };
   override = {
     name = "override";
-    vertices = [
+    nodes = [
       (mkId "host" "db1")
       (mkId "role" "primary")
     ];
@@ -93,25 +93,25 @@ let
   # refusals below are read against: a constructor that refused everything would pass each of them.
   total = {
     name = "total";
-    vertices = [ (mkId "host" "solo") ];
+    nodes = [ (mkId "host" "solo") ];
     parentGraph = scope.vertex (mkId "host" "solo");
     importGraph = scope.empty;
     edgeGraphs = [ ];
     decls = { };
-    types = { };
+    kindById = { };
   };
 
   # Two layers whose declared membership OVERLAPS, for the set-union half of the protocol.
   membersA = {
     name = "membersA";
-    vertices = [
+    nodes = [
       (mkId "host" "a")
       (mkId "host" "shared")
     ];
   };
   membersB = {
     name = "membersB";
-    vertices = [
+    nodes = [
       (mkId "host" "shared")
       (mkId "host" "b")
     ];
@@ -123,7 +123,7 @@ let
   # exactly the fact under test.
   selfContained = {
     name = "selfContained";
-    vertices = [
+    nodes = [
       (mkId "host" "a")
       (mkId "host" "b")
     ];
@@ -136,10 +136,10 @@ let
   # only `to` and reading both are two different libraries and a suite that seeds one side cannot
   # tell them apart.
   missingTarget = selfContained // {
-    vertices = [ (mkId "host" "a") ];
+    nodes = [ (mkId "host" "a") ];
   };
   missingSource = selfContained // {
-    vertices = [ (mkId "host" "b") ];
+    nodes = [ (mkId "host" "b") ];
   };
 
   # The cross-contribution reference: one layer declares a member, another relates it and declares
@@ -147,11 +147,11 @@ let
   # about which layer's text has to change, not about which layer's declarations count.
   declarer = {
     name = "declarer";
-    vertices = [ (mkId "env" "prod") ];
+    nodes = [ (mkId "env" "prod") ];
   };
   referrer = {
     name = "referrer";
-    vertices = [ (mkId "host" "w") ];
+    nodes = [ (mkId "host" "w") ];
     parentGraph = scope.edge {
       from = (mkId "host" "w");
       to = (mkId "env" "prod");
@@ -163,7 +163,7 @@ let
   # happens to be written beside.
   importer = {
     name = "importer";
-    vertices = [ (mkId "host" "a") ];
+    nodes = [ (mkId "host" "a") ];
     importGraph = scope.edge {
       from = (mkId "host" "a");
       to = (mkId "profile" "shared");
@@ -171,7 +171,7 @@ let
   };
   labeller = {
     name = "labeller";
-    vertices = [ (mkId "host" "a") ];
+    nodes = [ (mkId "host" "a") ];
     edgeGraphs = [
       {
         label = "X";
@@ -183,12 +183,12 @@ let
     ];
   };
 
-  # A vertex the GRAPH carries and no `vertices` key declares. Presence, not declaration: the
+  # A vertex the GRAPH carries and no `nodes` key declares. Presence, not declaration: the
   # substrate's node set would absorb it either way, which is exactly why reading it as a
   # declaration would make the refusal agree with every edge it exists to refuse.
   graphBorne = {
     name = "graphBorne";
-    vertices = [ (mkId "host" "b") ];
+    nodes = [ (mkId "host" "b") ];
     parentGraph = scope.overlays [
       (scope.vertex (mkId "host" "a"))
       (scope.edge {
@@ -204,14 +204,14 @@ let
   # passing case in exactly the fact under test.
   contentDeclared = {
     name = "contentDeclared";
-    vertices = [ (mkId "host" "a") ];
+    nodes = [ (mkId "host" "a") ];
     parentGraph = scope.vertex (mkId "host" "a");
     decls = {
       ${mkId "host" "a"} = {
         tier = "base";
       };
     };
-    types = {
+    kindById = {
       ${mkId "host" "a"} = "host";
     };
   };
@@ -223,7 +223,7 @@ let
     };
   };
   phantomType = contentDeclared // {
-    types = contentDeclared.types // {
+    kindById = contentDeclared.kindById // {
       ${mkId "host" "phantom"} = "host";
     };
   };
@@ -237,7 +237,7 @@ let
         t = 2;
       };
     };
-    types = contentDeclared.types // {
+    kindById = contentDeclared.kindById // {
       ${mkId "host" "PHANTOM"} = "host";
     };
   };
@@ -248,11 +248,11 @@ let
   # since a base enumerating members and an override describing them is what the ordered fold is for.
   memberOwner = {
     name = "memberOwner";
-    vertices = [ (mkId "host" "shared") ];
+    nodes = [ (mkId "host" "shared") ];
   };
   contentSupplier = {
     name = "contentSupplier";
-    vertices = [ (mkId "host" "own") ];
+    nodes = [ (mkId "host" "own") ];
     decls = {
       ${mkId "host" "shared"} = {
         tier = "supplied";
@@ -262,13 +262,13 @@ let
 
   # ── FIXTURES FOR THE ISOLATED-VERTEX HALF OF THE MEMBERSHIP REFUSAL ──
   # A STOWAWAY is a lone vertex overlaid into a contributed graph that no edge touches and no layer
-  # declares. It is the third channel into the node set: the substrate absorbs a graph's vertices
+  # declares. It is the third channel into the node set: the substrate absorbs a graph's nodes
   # whether or not any edge holds of them, so a stowaway invents a node exactly as an undeclared
   # endpoint or content key does. One per graph family, because the class is "a graph's vertex set"
   # and a suite that seeds one family is a suite about that family.
   stowawayParent = {
     name = "stowawayParent";
-    vertices = [ (mkId "host" "a") ];
+    nodes = [ (mkId "host" "a") ];
     parentGraph = scope.overlays [
       (scope.vertex (mkId "host" "a"))
       (scope.vertex (mkId "host" "stowaway"))
@@ -276,13 +276,13 @@ let
   };
   stowawayImport = {
     name = "stowawayImport";
-    vertices = [ (mkId "host" "a") ];
+    nodes = [ (mkId "host" "a") ];
     parentGraph = scope.vertex (mkId "host" "a");
     importGraph = scope.vertex (mkId "profile" "stowaway");
   };
   stowawayLabelled = {
     name = "stowawayLabelled";
-    vertices = [ (mkId "host" "a") ];
+    nodes = [ (mkId "host" "a") ];
     parentGraph = scope.vertex (mkId "host" "a");
     edgeGraphs = [
       {
@@ -330,21 +330,21 @@ let
   );
   # The direct call a framework otherwise writes, and the protocol call that must answer the same.
   directly =
-    types:
-    scope.buildRoots {
+    kindById:
+    scope.mkRoots {
       kinds = corpusKinds;
       parentGraph = scope.vertices corpusIds;
       decls = corpusDecls;
-      inherit types;
+      inherit kindById;
     };
   throughTheProtocol =
-    types:
+    kindById:
     assemble { kinds = corpusKinds; } [
       {
         name = "corpus";
-        vertices = corpusIds;
+        nodes = corpusIds;
         decls = corpusDecls;
-        inherit types;
+        inherit kindById;
       }
     ];
 
@@ -369,9 +369,7 @@ let
   # Denotational graph equality: `overlay` concatenates, so Mokhov's axioms hold up to the graph's
   # denotation and a LITERAL list comparison fails on a correct implementation.
   asSets = g: {
-    vertices = builtins.sort builtins.lessThan (
-      builtins.attrNames (builtins.groupBy (v: v) g.vertices)
-    );
+    nodes = builtins.sort builtins.lessThan (builtins.attrNames (builtins.groupBy (v: v) g.nodes));
     edges = builtins.sort builtins.lessThan (map (e: "${e.from}->${e.to}") g.edges);
   };
 
@@ -504,7 +502,7 @@ in
       expected = [ ];
     };
 
-    # ── `vertices` IS THE DECLARED-MEMBERSHIP CARRIER ──
+    # ── `nodes` IS THE DECLARED-MEMBERSHIP CARRIER ──
     # A layer that declares members and nothing else puts them in the node set: membership is a
     # declaration in its own right rather than something only a relation can imply. A declared id no
     # relation contains is a root.
@@ -514,7 +512,7 @@ in
           (assemble { } [
             {
               name = "solo";
-              vertices = [ (mkId "host" "solo") ];
+              nodes = [ (mkId "host" "solo") ];
             }
           ]).nodes;
       expected = [ (mkId "host" "solo") ];
@@ -529,7 +527,7 @@ in
             membersA
             membersB
           ]).parentGraph
-        ).vertices;
+        ).nodes;
       expected = [
         (mkId "host" "a")
         (mkId "host" "b")
@@ -649,7 +647,7 @@ in
         importer
         {
           name = "profiles";
-          vertices = [ (mkId "profile" "shared") ];
+          nodes = [ (mkId "profile" "shared") ];
         }
       ];
       expected = [ ];
@@ -659,7 +657,7 @@ in
         labeller
         {
           name = "groups";
-          vertices = [ (mkId "group" "ops") ];
+          nodes = [ (mkId "group" "ops") ];
         }
       ];
       expected = [ ];
@@ -694,7 +692,7 @@ in
       expected = true;
     };
 
-    # ── ONLY `vertices` DECLARES: A GRAPH-BORNE VERTEX IS PRESENCE, NOT DECLARATION ──
+    # ── ONLY `nodes` DECLARES: A GRAPH-BORNE VERTEX IS PRESENCE, NOT DECLARATION ──
     # A layer can put an id into a graph with `scope.vertex`, and the substrate's node set absorbs
     # it — which is precisely why it cannot count as a declaration here: reading it as one would
     # make the refusal agree with every edge it was written to refuse, since the union puts every
@@ -710,14 +708,14 @@ in
         }
       ];
     };
-    # CONTROL: the same id moved into `vertices` declares it, over the same graph and in the same
+    # CONTROL: the same id moved into `nodes` declares it, over the same graph and in the same
     # run — so the cell above reads the DECLARATION and not the id.
     test-control-the-same-id-in-vertices-does-declare-it = {
       expr = contribute.undeclaredEndpoints [
         (
           graphBorne
           // {
-            vertices = [
+            nodes = [
               (mkId "host" "a")
               (mkId "host" "b")
             ];
@@ -767,7 +765,7 @@ in
       expected = [ ];
     };
 
-    # ── THE SAME REFUSAL OVER THE CONTENT KEYS: a `decls`/`types` entry for an id no layer
+    # ── THE SAME REFUSAL OVER THE CONTENT KEYS: a `decls`/`kindById` entry for an id no layer
     # declared is REFUSED ──
     # Content invents a node by the same construction an edge does: the constructor derives its node
     # set from the content records as well as from the graph, so an entry for an undeclared id
@@ -809,7 +807,7 @@ in
       expected = [
         {
           contributor = "contentDeclared";
-          family = "types";
+          family = "kindById";
           id = mkId "host" "phantom";
         }
       ];
@@ -882,7 +880,7 @@ in
       expr = throws (union { } [ contentDeclared ]).parentGraph;
       expected = false;
     };
-    # CONTROL against over-refusal on the suite's own working pair, whose `decls` and `types` are
+    # CONTROL against over-refusal on the suite's own working pair, whose `decls` and `kindById` are
     # themselves cross-contribution: no undeclared content keys at all.
     test-control-a-clean-assembly-has-no-undeclared-content-keys = {
       expr = contribute.undeclaredContentKeys [
@@ -892,20 +890,20 @@ in
       expected = [ ];
     };
 
-    # ── `types` IS A KEY THE PROTOCOL CAN NOW HONOUR, BECAUSE `kinds` ROUTES THROUGH ──
-    # The record declares itself TOTAL over seven keys, `types` among them, and a key accepted at
+    # ── `kindById` IS A KEY THE PROTOCOL CAN NOW HONOUR, BECAUSE `kinds` ROUTES THROUGH ──
+    # The record declares itself TOTAL over seven keys, `kindById` among them, and a key accepted at
     # the boundary and killed one layer down is the same silence that totality exists to close,
     # entered from inside. `kinds` is the assembly's parameter — the framework's VOCABULARY, one per
-    # assembly — and `types` is the per-node FACT a layer declares in it.
+    # assembly — and `kindById` is the per-node FACT a layer declares in it.
     test-a-declared-kind-reaches-the-assembled-node = {
       expr =
         (assemble { kinds = hostKinds; } [
           {
             name = "L";
-            vertices = [ (mkId "host" "a") ];
-            types.${mkId "host" "a"} = "host";
+            nodes = [ (mkId "host" "a") ];
+            kindById.${mkId "host" "a"} = "host";
           }
-        ]).nodes.${mkId "host" "a"}.type;
+        ]).nodes.${mkId "host" "a"}.kind;
       expected = "host";
     };
     # ★ AND THE REFUSAL IS NOT TRADED AWAY FOR IT. Omitting the registry while declaring a kind is
@@ -916,8 +914,8 @@ in
         assemble { } [
           {
             name = "L";
-            vertices = [ (mkId "host" "a") ];
-            types.${mkId "host" "a"} = "host";
+            nodes = [ (mkId "host" "a") ];
+            kindById.${mkId "host" "a"} = "host";
           }
         ]
       );
@@ -930,8 +928,8 @@ in
         assemble { kinds = hostKinds; } [
           {
             name = "L";
-            vertices = [ (mkId "host" "a") ];
-            types.${mkId "host" "a"} = "typo";
+            nodes = [ (mkId "host" "a") ];
+            kindById.${mkId "host" "a"} = "typo";
           }
         ]
       );
@@ -945,7 +943,7 @@ in
         union { } [
           {
             name = "L";
-            vertices = [ (mkId "host" "a") ];
+            nodes = [ (mkId "host" "a") ];
             kinds = hostKinds;
           }
         ]
@@ -958,17 +956,17 @@ in
     # layers — and folding the empty layer list once answered `{ }`, a value. The substrate keeps
     # `{ }` and reads it as a declared kind, so the author was told they had declared a kind named
     # `{ }` when they had declared none. Asserted over BOTH content families, because the defect was
-    # the fold's and not `types`': a `types`-shaped patch would leave `decls` minting the same
+    # the fold's and not `kindById`': a `kindById`-shaped patch would leave `decls` minting the same
     # present-empty out of an absence.
     test-an-all-null-types-entry-leaves-the-folded-record = {
       expr =
         (union { } [
           {
             name = "L";
-            vertices = [ (mkId "host" "a") ];
-            types.${mkId "host" "a"} = null;
+            nodes = [ (mkId "host" "a") ];
+            kindById.${mkId "host" "a"} = null;
           }
-        ]).types;
+        ]).kindById;
       expected = { };
     };
     test-an-all-null-decls-entry-leaves-the-folded-record = {
@@ -976,7 +974,7 @@ in
         (union { } [
           {
             name = "L";
-            vertices = [ (mkId "host" "a") ];
+            nodes = [ (mkId "host" "a") ];
             decls.${mkId "host" "a"} = null;
           }
         ]).decls;
@@ -990,13 +988,13 @@ in
         (assemble { } [
           {
             name = "L";
-            vertices = [ (mkId "host" "a") ];
-            types.${mkId "host" "a"} = null;
+            nodes = [ (mkId "host" "a") ];
+            kindById.${mkId "host" "a"} = null;
           }
-        ]).nodes.${mkId "host" "a"}.type;
+        ]).nodes.${mkId "host" "a"}.kind;
       expected = null;
     };
-    # CONTROL against the repair weakening the membership refusal: a null `types` entry for an id no
+    # CONTROL against the repair weakening the membership refusal: a null `kindById` entry for an id no
     # layer declared is still refused. The check ranges over the RAW contributions, before anything
     # reaches the fold, so dropping an empty-layer id cannot make a node vanish — an id known only
     # from a content key never reaches the constructor to be dropped.
@@ -1005,8 +1003,8 @@ in
         assemble { } [
           {
             name = "L";
-            vertices = [ (mkId "host" "a") ];
-            types.${mkId "host" "ghost"} = null;
+            nodes = [ (mkId "host" "a") ];
+            kindById.${mkId "host" "ghost"} = null;
           }
         ]
       );
@@ -1036,7 +1034,7 @@ in
     };
 
     # ── THE THIRD CHANNEL: an ISOLATED GRAPH VERTEX no layer declared is REFUSED ──
-    # The substrate absorbs a graph's vertices whether or not any edge holds of them, so a lone
+    # The substrate absorbs a graph's nodes whether or not any edge holds of them, so a lone
     # vertex overlaid into a contributed graph invents a node exactly as an undeclared endpoint or
     # content key does. Asserted over all three graph families, because the class is "a contributed
     # graph's vertex set" and the families are three different carriers of it.
@@ -1096,7 +1094,7 @@ in
         (
           stowawayParent
           // {
-            vertices = [
+            nodes = [
               (mkId "host" "a")
               (mkId "host" "stowaway")
             ];
@@ -1112,7 +1110,7 @@ in
         stowawayParent
         {
           name = "hosts";
-          vertices = [ (mkId "host" "stowaway") ];
+          nodes = [ (mkId "host" "stowaway") ];
         }
       ];
       expected = [ ];
@@ -1148,7 +1146,7 @@ in
             (
               stowawayParent
               // {
-                vertices = [
+                nodes = [
                   (mkId "host" "a")
                   (mkId "host" "stowaway")
                 ];
@@ -1290,7 +1288,7 @@ in
     # another and this cell exists to say which.
     test-the-unmet-substrate-names-the-failing-properties = {
       expr = map (c: c.record) (builtins.filter (c: !c.met) genAssembleUnmet.substratePreconditions);
-      expected = [ "publishes-buildRoots" ];
+      expected = [ "publishes-mkRoots" ];
     };
     # ★ And the checks that pin cannot ANSWER are not reported as failures. On that substrate the
     # other two properties were in fact repaired; probing them through a constructor that is not
@@ -1298,13 +1296,13 @@ in
     # reading is the entry alone.
     test-an-unevaluable-probe-is-not-reported-as-a-failing-property = {
       expr = map (c: c.record) genAssembleUnmet.substratePreconditions;
-      expected = [ "publishes-buildRoots" ];
+      expected = [ "publishes-mkRoots" ];
     };
     # CONTROL: on the met substrate all four are read and all four hold.
     test-control-the-met-substrate-reads-every-check = {
       expr = map (c: c.record) genAssemble.substratePreconditions;
       expected = [
-        "publishes-buildRoots"
+        "publishes-mkRoots"
         "imports-is-structural"
         "reserved-label-refused"
         "declared-order-survives"
