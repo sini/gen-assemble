@@ -126,7 +126,7 @@ let
 
   # The live counterpart to `forbidden`: the name this library reaches for where a tether would reach
   # for nixpkgs. Before Arm A this excluded exactly one source, the root `flake.nix` — it declared no
-  # inputs, so it named no dependency. Arm A (owner-ruled 2026-09-16: `den-hoag-4dfsv` §4.2) declares
+  # inputs, so it named no dependency. Arm A (owner-ruled 2026-09-16) declares
   # `gen-prelude` as a flake input, so `flake.nix` now names the same substrate the standalone entry
   # does and carries the token too: the manifest below is the FULL source list, no longer a proper
   # subset of it.

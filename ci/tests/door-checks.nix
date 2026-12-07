@@ -1,4 +1,4 @@
-# THE DOOR CHECKS (den-hoag-7gp66 P2 — `prelude.door`, R7 argument structure / R5 field closure) —
+# THE DOOR CHECKS (`prelude.door`, R7 argument structure / R5 field closure) —
 # every published door catches its own violations, at its own application, catchably.
 #
 # `assemble { kinds?; strategies?; strict?; } contributions` and `union { strategies?; }

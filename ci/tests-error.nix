@@ -33,7 +33,7 @@
 let
   exactly = msg: "^" + lib.escapeRegex msg + "$";
   # gen-prelude's refusal text, composed with this library's own literal door, field and accepted
-  # set (den-hoag-7jltk): every assertion kept, none of gen-prelude's wording copied.
+  # set: every assertion kept, none of gen-prelude's wording copied.
   inherit (prelude) refusals;
 
   forced = v: builtins.deepSeq v v;
@@ -69,7 +69,7 @@ let
 in
 {
   flake.testsError = {
-    # ── THE IDENTIFIER DOORS (den-hoag-bkdkg) ──
+    # ── THE IDENTIFIER DOORS ──
     # A record handed where a name goes — the node VALUE in place of its identifier — used to abort
     # past `tryEval` with the evaluator's coercion error. Each door now refuses it by its own name.
     # `idsOf` is read through `length` because the refusal must reach a caller that never forces an
@@ -100,7 +100,7 @@ in
       expectedError.msg = exactly unmetSubstrateNamesTheRecord;
     };
 
-    # ── THE DOOR CHECKS (den-hoag-7gp66 P2) ──
+    # ── THE DOOR CHECKS ──
     # `assemble` and `union`'s own messages, from gen-prelude's `checkOptions` at the options step;
     # catchability alone is `ci/tests/door-checks.nix`'s job, this is WHICH refusal fired (R6: the
     # published door first, the shared construct as secondary detail).
@@ -127,7 +127,7 @@ in
       expectedError.msg = exactly (refusals.optionsNotASet "gen-assemble.union" [ "strategies" ] 1);
     };
 
-    # ── THE CONTRIBUTION'S PRIOR KEYS (den-hoag-7gp66 P3 L2, rows 10 and 11, F2) ──
+    # ── THE CONTRIBUTION'S PRIOR KEYS ──
     # A contribution declares its members under `nodes` and their kinds under `kindById`, the field
     # `mkRoots` takes. The prior keys are not aliases: each is an unknown key of the closed record,
     # refused by name with the protocol's plain text.

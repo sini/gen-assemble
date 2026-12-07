@@ -1,4 +1,4 @@
-# THE IDENTIFIER DOORS' ADMITTING HALF (den-hoag-bkdkg). The refusals are message cells in
+# THE IDENTIFIER DOORS' ADMITTING HALF. The refusals are message cells in
 # `ci/tests-error.nix`; these are what each door still answers, so a guard that refused more than
 # its body cannot take goes red here rather than narrowing a door silently. Interpolation takes a
 # record carrying `__toString`, and `idsOf` over no names answers `[ ]` whatever the type — both
@@ -35,7 +35,7 @@
         name = "web1";
       };
     };
-    # P2 (den-hoag-7gp66) publishes the export as a `prelude.door`: a functor carrying its contract,
+    # The door checks publish the export as a `prelude.door`: a functor carrying its contract,
     # never a native lambda. A regression back to a native closed formal — the shape that aborted
     # past `tryEval` — would read `true` / `false` here; the "still refuses catchably" half is
     # `ci/tests/door-checks.nix`'s job.

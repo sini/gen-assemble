@@ -365,7 +365,7 @@ let
   undeclaredGraphVertices =
     contributions: undeclaredGraphVerticesOf (prelude.imap0 normalise contributions);
 
-  # `union { strategies ? { }; } contributions` (den-hoag-7gp66 P2, rules 2 and 4): the defaulted
+  # `union { strategies ? { }; } contributions`: the defaulted
   # field is one closed options set, first, and the contributions — what is unioned — are the
   # subject, positional and last. `unionCore` is the unchecked core `assemble` calls.
   union = prelude.door {

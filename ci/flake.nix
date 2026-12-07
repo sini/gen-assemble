@@ -27,7 +27,7 @@
     # it directly, the same edge the root flake declares. The prelude is declared and the substrate
     # (with its gen-graph) FOLLOWS it, so the run still wires one prelude, the one the substrate
     # resolves; it is declared because the refusal cells compose their expected text through its
-    # `refusals` (den-hoag-7jltk), and that is the copy the library throws from.
+    # `refusals`, and that is the copy the library throws from.
     gen-algebra.url = "github:sini/gen-algebra";
     gen-prelude.url = "github:sini/gen-prelude";
   };

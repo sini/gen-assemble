@@ -64,8 +64,8 @@ let
   # `kindById`: auto-registering every declared spelling is the free-form kind set the substrate's
   # registry was created to close, and it would make a typo a kind.
   #
-  # `assemble { kinds ? null; strategies ? { }; strict ? true; } contributions` (den-hoag-7gp66 P2,
-  # rules 2 and 4): the three defaulted fields are one closed options set, first in the call and
+  # `assemble { kinds ? null; strategies ? { }; strict ? true; } contributions`:
+  # the three defaulted fields are one closed options set, first in the call and
   # refused by name at its own application; the contributions are the subject, positional and
   # last.
   assemble =
