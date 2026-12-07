@@ -68,6 +68,24 @@ let
     + "was never returned. Move the `scope` pin to a substrate where these hold.";
 in
 {
+  # An unknown root argument is refused by name before `forced` resolves anything, so the throwing
+  # `src` is never reached.
+  flake.testsError.root-entry.test-an-unknown-root-argument-is-refused-by-name-before-any-dependency = {
+    expr = builtins.deepSeq (import ../default.nix {
+      inherit prelude;
+      src = _: throw "tests-error rootPlanted: a dependency was resolved before the check";
+      bogus = 1;
+    }) true;
+    expectedError.msg =
+      "^"
+      + prelude.escapeRegex (
+        prelude.refusals.unknownOption "gen-assemble" (builtins.attrNames (
+          builtins.functionArgs (import ../default.nix)
+        )) "bogus"
+      )
+      + "$";
+  };
+
   flake.testsError = {
     # ── THE IDENTIFIER DOORS ──
     # A record handed where a name goes — the node VALUE in place of its identifier — used to abort
