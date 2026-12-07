@@ -1,7 +1,7 @@
 {
   description = "gen-assemble — the shared framework toolkit: the contribution protocol, its union, the id convention and the structural boilerplate that every framework assembling a node set otherwise writes for itself";
 
-  # DECLARED, NOT APPLIED (owner-ruled Arm A, 2026-09-16: `den-hoag-4dfsv` §4.2). The library still
+  # DECLARED, NOT APPLIED (owner-ruled Arm A, 2026-09-16). The library still
   # takes its substrate — the evaluator, the utility base, the record algebra — as INJECTED VALUES
   # constructed inside the consumer's own evaluation, which is the gen↔gen boundary rule's shape:
   # only plain data crosses. What changes is which artefact this flake's OWN pin source is: all
