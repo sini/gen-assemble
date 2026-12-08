@@ -101,9 +101,9 @@ in
     };
 
     # ── THE DOOR CHECKS ──
-    # `assemble` and `union`'s own messages, from gen-prelude's `checkOptions` at the options step;
-    # catchability alone is `ci/tests/door-checks.nix`'s job, this is WHICH refusal fired (R6: the
-    # published door first, the shared construct as secondary detail).
+    # `assemble` and `unionContributions`'s own messages, from gen-prelude's `checkOptions` at the
+    # options step; catchability alone is `ci/tests/door-checks.nix`'s job, this is WHICH refusal
+    # fired (R6: the published door first, the shared construct as secondary detail).
     test-assemble-unknown-option-names-the-door = {
       expr = genAssemble.assemble { zzasm7q2v = 1; };
       expectedError.msg = exactly (
@@ -116,15 +116,17 @@ in
         refusals.optionsNotASet "gen-assemble.assemble" [ "kinds" "strategies" "strict" ] 1
       );
     };
-    test-union-unknown-option-names-the-door = {
-      expr = genAssemble.union { zzasm7q2v = 1; };
+    test-unionContributions-unknown-option-names-the-door = {
+      expr = genAssemble.unionContributions { zzasm7q2v = 1; };
       expectedError.msg = exactly (
-        refusals.unknownOption "gen-assemble.union" [ "strategies" ] "zzasm7q2v"
+        refusals.unknownOption "gen-assemble.unionContributions" [ "strategies" ] "zzasm7q2v"
       );
     };
-    test-union-non-set-argument-names-the-door = {
-      expr = genAssemble.union 1;
-      expectedError.msg = exactly (refusals.optionsNotASet "gen-assemble.union" [ "strategies" ] 1);
+    test-unionContributions-non-set-argument-names-the-door = {
+      expr = genAssemble.unionContributions 1;
+      expectedError.msg = exactly (
+        refusals.optionsNotASet "gen-assemble.unionContributions" [ "strategies" ] 1
+      );
     };
 
     # ── THE CONTRIBUTION'S PRIOR KEYS ──
@@ -133,7 +135,7 @@ in
     # refused by name with the protocol's plain text.
     test-a-contribution-offering-types-is-refused-by-name = {
       expr = forced (
-        genAssemble.union { } [
+        genAssemble.unionContributions { } [
           {
             name = "layer";
             types.a = "host";
@@ -144,7 +146,7 @@ in
     };
     test-a-contribution-offering-vertices-is-refused-by-name = {
       expr = forced (
-        genAssemble.union { } [
+        genAssemble.unionContributions { } [
           {
             name = "layer";
             vertices = [ "a" ];

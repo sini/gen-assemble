@@ -1,12 +1,13 @@
 # THE DOOR CHECKS (`prelude.door`, R7 argument structure / R5 field closure) —
 # every published door catches its own violations, at its own application, catchably.
 #
-# `assemble { kinds?; strategies?; strict?; } contributions` and `union { strategies?; }
-# contributions`: the defaulted fields are one closed options set, first in the call (rule 2), and
-# the contributions are the subject, positional and last (rule 4). An unknown option is refused at
-# `f opts`'s WHNF, before any contribution (G1/G4); the contract is published as data (D3); a
-# non-default option reaches the result and agrees with the full call (G3). No record step remains,
-# so no door carries `optionsStep` and the "extra field admitted" member (R5's price) has no row.
+# `assemble { kinds?; strategies?; strict?; } contributions` and
+# `unionContributions { strategies?; } contributions`: the defaulted fields are one closed options
+# set, first in the call (rule 2), and the contributions are the subject, positional and last
+# (rule 4). An unknown option is refused at `f opts`'s WHNF, before any contribution (G1/G4); the
+# contract is published as data (D3); a non-default option reaches the result and agrees with the
+# full call (G3). No record step remains, so no door carries `optionsStep` and the "extra field
+# admitted" member (R5's price) has no row.
 #
 # WHICH refusal fired is a claim about the message and `tryEval` yields only `success`; the byte
 # goldens naming each door (R6) live in `ci/tests-error.nix`'s `flake.testsError`.
@@ -48,7 +49,7 @@ let
       ];
       observe = r: r.nodes.a.decls.v;
     };
-    union = {
+    unionContributions = {
       optional = [ "strategies" ];
       observe = r: r.decls.a.v;
     };
