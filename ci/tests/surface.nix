@@ -33,7 +33,7 @@ let
     "separator"
     "structuralDecls"
     "substratePreconditions"
-    "union"
+    "unionContributions"
   ];
 
   agentsSheet = builtins.readFile ../../AGENTS.md;
@@ -51,6 +51,19 @@ in
     test-lib-exports-exactly-the-toolkit = {
       expr = builtins.attrNames genAssemble;
       expected = toolkitSurface;
+    };
+
+    # The contribution union is published as `unionContributions`; gen-types keeps `union` for the
+    # type union. The old name is gone, not aliased.
+    test-ruled-name-replaces-the-old = {
+      expr = [
+        (genAssemble ? unionContributions)
+        (genAssemble ? union)
+      ];
+      expected = [
+        true
+        false
+      ];
     };
 
     # ── THE SHEET AND THE LIBRARY, BOUND TOGETHER ──

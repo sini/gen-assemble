@@ -287,7 +287,7 @@ The **content** half claims no academic result and is stated here beside the cit
 reason: it is an ordered fold by positional authority, a project ruling rather than a theorem, and a
 reader who takes the monoid as covering both halves will build the wrong thing.
 
-The shape half is realized by `lib/contribute.nix` — `union`'s `parentGraph`, `importGraph` and
+The shape half is realized by `lib/contribute.nix` — `unionContributions`'s `parentGraph`, `importGraph` and
 label space overlay through the substrate's published accessor, and the suite asserts the
 order-independence under *denotational* graph equality rather than a literal list compare, because
 overlay concatenates and a literal compare would read `false` on a correct implementation. The

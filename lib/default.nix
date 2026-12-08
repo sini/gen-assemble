@@ -82,7 +82,7 @@ let
         o: contributions:
         preconditions.require (
           scope.mkRoots (
-            contribute.unionCore (o.strategies or { }) contributions
+            contribute.unionContributionsCore (o.strategies or { }) contributions
             // {
               strict = o.strict or true;
               kinds = o.kinds or null;
@@ -97,7 +97,7 @@ in
   # The union alone, for a consumer that wants the merged contribution before it reaches the
   # constructor — which is also the only point at which the union's order-independence is
   # observable, since the constructor's published order is content and moves with the list.
-  inherit (contribute) union reserved;
+  inherit (contribute) unionContributions reserved;
 
   inherit (identifier)
     mkId

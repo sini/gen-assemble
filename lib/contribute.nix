@@ -365,14 +365,14 @@ let
   undeclaredGraphVertices =
     contributions: undeclaredGraphVerticesOf (prelude.imap0 normalise contributions);
 
-  # `union { strategies ? { }; } contributions`: the defaulted
+  # `unionContributions { strategies ? { }; } contributions`: the defaulted
   # field is one closed options set, first, and the contributions — what is unioned — are the
-  # subject, positional and last. `unionCore` is the unchecked core `assemble` calls.
-  union = prelude.door {
-    name = "gen-assemble.union";
+  # subject, positional and last. `unionContributionsCore` is the unchecked core `assemble` calls.
+  unionContributions = prelude.door {
+    name = "gen-assemble.unionContributions";
     optional = [ "strategies" ];
-  } (o: unionCore (o.strategies or { }));
-  unionCore =
+  } (o: unionContributionsCore (o.strategies or { }));
+  unionContributionsCore =
     strategies: contributions:
     let
       cs = prelude.imap0 normalise contributions;
@@ -537,8 +537,8 @@ let
 in
 {
   inherit
-    unionCore
-    union
+    unionContributionsCore
+    unionContributions
     reserved
     normalise
     collisions

@@ -13,7 +13,7 @@
 }:
 let
   inherit (genAssemble)
-    union
+    unionContributions
     assemble
     mkId
     structuralDecls
@@ -348,11 +348,11 @@ let
       }
     ];
 
-  merged = union { } [
+  merged = unionContributions { } [
     base
     override
   ];
-  reversed = union { } [
+  reversed = unionContributions { } [
     override
     base
   ];
@@ -435,7 +435,7 @@ in
     # something threw — would go on passing while saying nothing about the reservation.
     test-a-reserved-label-is-refused = {
       expr = throws (
-        union { } [
+        unionContributions { } [
           base
           (
             override
@@ -457,7 +457,7 @@ in
     };
     test-a-duplicate-label-is-refused = {
       expr = throws (
-        union { } [
+        unionContributions { } [
           base
           (override // { inherit (base) edgeGraphs; })
         ]
@@ -468,7 +468,7 @@ in
     test-control-distinct-ordinary-labels-pass = {
       expr =
         builtins.length
-          (union { } [
+          (unionContributions { } [
             base
             override
           ]).edgeGraphs;
@@ -523,7 +523,7 @@ in
     test-declared-members-union-as-a-set = {
       expr =
         (asSets
-          (union { } [
+          (unionContributions { } [
             membersA
             membersB
           ]).parentGraph
@@ -539,11 +539,11 @@ in
     test-the-declared-member-set-is-order-independent = {
       expr =
         asSets
-          (union { } [
+          (unionContributions { } [
             membersA
             membersB
           ]).parentGraph == asSets
-          (union { } [
+          (unionContributions { } [
             membersB
             membersA
           ]).parentGraph;
@@ -569,21 +569,21 @@ in
     # edge into its node set, so an undeclared endpoint is a node the relation invents and the
     # assembly widens with nothing said.
     test-an-edge-to-an-undeclared-id-is-refused = {
-      expr = throws (union { } [ missingTarget ]);
+      expr = throws (unionContributions { } [ missingTarget ]);
       expected = true;
     };
     # ★ AND AN EDGE *FROM* AN UNDECLARED ID IS REFUSED THE SAME WAY. The hazard is usually stated of
     # targets, but the node set unions `from` and `to` alike, so a check reading one side would
     # leave the other silently open. This is the cell that tells the total form from the narrow one.
     test-an-edge-from-an-undeclared-id-is-refused = {
-      expr = throws (union { } [ missingSource ]);
+      expr = throws (unionContributions { } [ missingSource ]);
       expected = true;
     };
     # CONTROL: the same contribution declaring both endpoints passes, in the same run and through
     # the same predicate. Without it the two refusals above are equally consistent with a union that
     # refuses whatever carries an edge.
     test-control-a-layer-declaring-both-endpoints-passes = {
-      expr = throws (union { } [ selfContained ]);
+      expr = throws (unionContributions { } [ selfContained ]);
       expected = false;
     };
 
@@ -668,7 +668,7 @@ in
     # carried the edge, which is a different question from whose declaration satisfies it.
     test-a-layer-may-relate-what-another-layer-declared = {
       expr = throws (
-        union { } [
+        unionContributions { } [
           declarer
           referrer
         ]
@@ -678,7 +678,7 @@ in
     # And that legality is not an artefact of the declaring layer coming first.
     test-the-cross-contribution-reference-holds-in-either-order = {
       expr = throws (
-        union { } [
+        unionContributions { } [
           referrer
           declarer
         ]
@@ -688,7 +688,7 @@ in
     # ARMED: the referrer ALONE is refused, so the two cells above are not passing on a check that
     # never looks at the endpoint.
     test-seed-the-referrer-alone-is-refused = {
-      expr = throws (union { } [ referrer ]);
+      expr = throws (unionContributions { } [ referrer ]);
       expected = true;
     };
 
@@ -747,12 +747,12 @@ in
     # edges naming nodes nobody declared. The cell reads `decls`, which the offending edge does not
     # appear in at all.
     test-reading-only-the-content-half-is-refused-too = {
-      expr = throws (union { } [ missingTarget ]).decls;
+      expr = throws (unionContributions { } [ missingTarget ]).decls;
       expected = true;
     };
     # CONTROL: the same read on a declared union answers rather than throwing.
     test-control-reading-the-content-half-of-a-declared-union-passes = {
-      expr = throws (union { } [ selfContained ]).decls;
+      expr = throws (unionContributions { } [ selfContained ]).decls;
       expected = false;
     };
     # CONTROL against over-refusal, on the suite's own working pair: a clean assembly — including
@@ -773,18 +773,18 @@ in
     # content key naming an undeclared id", and a suite that seeds one record is a suite about that
     # record.
     test-a-decls-entry-for-an-undeclared-id-is-refused = {
-      expr = throws (union { } [ ghostDecl ]);
+      expr = throws (unionContributions { } [ ghostDecl ]);
       expected = true;
     };
     test-a-types-entry-for-an-undeclared-id-is-refused = {
-      expr = throws (union { } [ phantomType ]);
+      expr = throws (unionContributions { } [ phantomType ]);
       expected = true;
     };
     # CONTROL: the same contribution with content for its DECLARED member passes, in the same run
     # and through the same predicate. Without it the two refusals above are equally consistent with
     # a union that refuses whatever carries content at all.
     test-control-content-for-a-declared-member-passes = {
-      expr = throws (union { } [ contentDeclared ]);
+      expr = throws (unionContributions { } [ contentDeclared ]);
       expected = false;
     };
 
@@ -825,7 +825,7 @@ in
     # ── CROSS-CONTRIBUTION CONTENT IS LEGAL: the union is GLOBAL on this half too ──
     test-a-layer-may-supply-content-for-what-another-layer-declared = {
       expr = throws (
-        union { } [
+        unionContributions { } [
           memberOwner
           contentSupplier
         ]
@@ -835,7 +835,7 @@ in
     # And that legality is not an artefact of the declaring layer coming first.
     test-the-cross-contribution-content-holds-in-either-order = {
       expr = throws (
-        union { } [
+        unionContributions { } [
           contentSupplier
           memberOwner
         ]
@@ -845,7 +845,7 @@ in
     # ARMED: the supplier ALONE is refused, so the two cells above are not passing on a check that
     # never looks at a content key.
     test-seed-the-content-supplier-alone-is-refused = {
-      expr = throws (union { } [ contentSupplier ]);
+      expr = throws (unionContributions { } [ contentSupplier ]);
       expected = true;
     };
 
@@ -872,12 +872,12 @@ in
     # reads `decls`. This one reads `parentGraph`, the half the offending entry does not appear in
     # at all, so a guard bound to the content keys alone would let it through.
     test-reading-only-the-shape-half-is-refused-for-a-content-key-too = {
-      expr = throws (union { } [ ghostDecl ]).parentGraph;
+      expr = throws (unionContributions { } [ ghostDecl ]).parentGraph;
       expected = true;
     };
     # CONTROL: the same read on a declared union answers rather than throwing.
     test-control-reading-the-shape-half-of-a-declared-union-passes = {
-      expr = throws (union { } [ contentDeclared ]).parentGraph;
+      expr = throws (unionContributions { } [ contentDeclared ]).parentGraph;
       expected = false;
     };
     # CONTROL against over-refusal on the suite's own working pair, whose `decls` and `kindById` are
@@ -940,7 +940,7 @@ in
     # totality claim the protocol publishes is unchanged by the routing.
     test-kinds-offered-as-a-contribution-key-is-still-refused = {
       expr = throws (
-        union { } [
+        unionContributions { } [
           {
             name = "L";
             nodes = [ (mkId "host" "a") ];
@@ -960,7 +960,7 @@ in
     # present-empty out of an absence.
     test-an-all-null-types-entry-leaves-the-folded-record = {
       expr =
-        (union { } [
+        (unionContributions { } [
           {
             name = "L";
             nodes = [ (mkId "host" "a") ];
@@ -971,7 +971,7 @@ in
     };
     test-an-all-null-decls-entry-leaves-the-folded-record = {
       expr =
-        (union { } [
+        (unionContributions { } [
           {
             name = "L";
             nodes = [ (mkId "host" "a") ];
@@ -1039,15 +1039,15 @@ in
     # content key does. Asserted over all three graph families, because the class is "a contributed
     # graph's vertex set" and the families are three different carriers of it.
     test-an-isolated-vertex-in-the-containment-graph-is-refused = {
-      expr = throws (union { } [ stowawayParent ]);
+      expr = throws (unionContributions { } [ stowawayParent ]);
       expected = true;
     };
     test-an-isolated-vertex-in-the-import-graph-is-refused = {
-      expr = throws (union { } [ stowawayImport ]);
+      expr = throws (unionContributions { } [ stowawayImport ]);
       expected = true;
     };
     test-an-isolated-vertex-under-a-custom-label-is-refused = {
-      expr = throws (union { } [ stowawayLabelled ]);
+      expr = throws (unionContributions { } [ stowawayLabelled ]);
       expected = true;
     };
 
@@ -1162,7 +1162,7 @@ in
     # ★ AND IT IS NOT A PROPERTY OF WHICH KEY A CALLER READS. The cell reads `decls`, which a
     # contribution carrying only a stowaway vertex does not populate at all.
     test-reading-only-the-content-half-is-refused-for-a-stowaway-too = {
-      expr = throws (union { } [ stowawayParent ]).decls;
+      expr = throws (unionContributions { } [ stowawayParent ]).decls;
       expected = true;
     };
     # CONTROL against over-refusal, on the suite's own working pair PLUS `total` — whose
@@ -1184,12 +1184,12 @@ in
     # only ever sees one spelling of it is a cell about that spelling. A dropped key is the silent
     # failure this library exists to not have: the layer's content vanishes and the run stays green.
     test-an-unheard-of-key-is-refused-rather-than-dropped = {
-      expr = throws (union { } [ (base // { attrs = { }; }) ]);
+      expr = throws (unionContributions { } [ (base // { attrs = { }; }) ]);
       expected = true;
     };
     test-a-one-character-misspelling-of-a-known-key-is-refused = {
       expr = throws (
-        union { } [
+        unionContributions { } [
           (builtins.removeAttrs base [ "decls" ] // { decl = base.decls; })
         ]
       );
@@ -1199,19 +1199,19 @@ in
     # the same predicate. Without it the three refusals above are equally consistent with a
     # constructor that refuses whatever it is handed.
     test-control-a-contribution-carrying-every-key-passes = {
-      expr = throws (union { } [ total ]);
+      expr = throws (unionContributions { } [ total ]);
       expected = false;
     };
 
     # ── THE NAME IS REQUIRED, because every refusal this protocol makes is stated in it ──
     test-a-contribution-without-a-name-is-refused = {
-      expr = throws (union { } [ (builtins.removeAttrs base [ "name" ]) ]);
+      expr = throws (unionContributions { } [ (builtins.removeAttrs base [ "name" ]) ]);
       expected = true;
     };
     # An EMPTY name is refused too, and not defaulted: it is writable, it reads like a declaration,
     # and it names nothing — so it degrades the naming property exactly as an absent one does.
     test-an-empty-name-is-refused = {
-      expr = throws (union { } [ (base // { name = ""; }) ]);
+      expr = throws (unionContributions { } [ (base // { name = ""; }) ]);
       expected = true;
     };
 
