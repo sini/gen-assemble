@@ -28,14 +28,14 @@ let
     hasConstructor
     && !(builtins.tryEval (
       builtins.deepSeq (scope.mkRoots {
-        parentGraph = scope.edge {
+        parentGraph = scope.graph.edge {
           from = "a";
           to = "root";
         };
         edgeGraphs = [
           {
             label = "P";
-            graph = scope.edge {
+            graph = scope.graph.edge {
               from = "a";
               to = "HIJACKED";
             };
@@ -50,9 +50,9 @@ let
       probe = builtins.tryEval (
         assert hasConstructor;
         (scope.mkRoots {
-          parentGraph = scope.overlays [
-            (scope.vertex "b")
-            (scope.vertex "a")
+          parentGraph = scope.graph.overlays [
+            (scope.graph.node "b")
+            (scope.graph.node "a")
           ];
         }).nodeOrder
       );

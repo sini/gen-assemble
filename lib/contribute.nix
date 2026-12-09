@@ -64,7 +64,7 @@
 # make this check agree with every edge it was written to refuse, since the substrate's `edge` puts
 # both of its endpoints into that vertex set. Reading it instead as a MENTION THAT MUST BE BACKED BY
 # A DECLARATION closes the channel and leaves the declaring key sole. The consequence is taken with
-# eyes open: `parentGraph = scope.vertex id` for an id no layer declared is a REFUSAL, and the fix
+# eyes open: `parentGraph = scope.graph.node id` for an id no layer declared is a REFUSAL, and the fix
 # is to declare the id in some contribution's `nodes`.
 {
   prelude,
@@ -135,8 +135,8 @@ let
       {
         inherit (c) name;
         nodes = c.nodes or [ ];
-        parentGraph = c.parentGraph or scope.empty;
-        importGraph = c.importGraph or scope.empty;
+        parentGraph = c.parentGraph or scope.graph.empty;
+        importGraph = c.importGraph or scope.graph.empty;
         edgeGraphs = c.edgeGraphs or [ ];
         decls = c.decls or { };
         kindById = c.kindById or { };
@@ -153,7 +153,7 @@ let
   # SYMMETRIC. A declared id that no relation mentions is fine — that is a root, and enumerating
   # what a layer brings without relating it is what the key is for. An edge endpoint that no
   # contribution declared is refused.
-  declaredMembers = c: scope.overlays (map scope.vertex c.nodes);
+  declaredMembers = c: scope.graph.overlays (map scope.graph.node c.nodes);
 
   # THE DECLARED MEMBER UNION AS A LOOKUP TABLE. Membership is a set question asked once per edge
   # endpoint, so the union is indexed rather than searched: scanning a list per endpoint would make
@@ -269,7 +269,7 @@ let
   # a mention as a declaration would make the check agree with every edge it exists to refuse, since
   # the same union puts every mentioned endpoint into the vertex set. Reading it as a MENTION THAT
   # MUST BE BACKED BY A DECLARATION keeps `nodes` the sole declaring key and closes the channel.
-  # The consequence is taken with eyes open: `parentGraph = scope.vertex id` for an id no layer
+  # The consequence is taken with eyes open: `parentGraph = scope.graph.node id` for an id no layer
   # declared is now a refusal, and the fix is to declare the id.
   undeclaredGraphVerticesOf =
     cs:
@@ -462,7 +462,7 @@ let
 
       # SHAPE: commutative union. The result is a graph, and which layer went first is not
       # observable in the node set or the edge relations.
-      shapeOf = f: scope.overlays (map f cs);
+      shapeOf = f: scope.graph.overlays (map f cs);
     in
     requireDeclaredMembership {
       # The declared members ride with containment, because that is the relation whose graph carries
@@ -472,7 +472,7 @@ let
       # vertex sequence is content that rides the declared order.
       parentGraph = shapeOf (
         c:
-        scope.overlays [
+        scope.graph.overlays [
           (declaredMembers c)
           c.parentGraph
         ]

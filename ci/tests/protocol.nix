@@ -40,14 +40,14 @@ let
       (mkId "env" "prod")
       (mkId "group" "www")
     ];
-    parentGraph = scope.edge {
+    parentGraph = scope.graph.edge {
       from = (mkId "host" "web1");
       to = (mkId "env" "prod");
     };
     edgeGraphs = [
       {
         label = "M";
-        graph = scope.edge {
+        graph = scope.graph.edge {
           from = (mkId "host" "web1");
           to = (mkId "group" "www");
         };
@@ -69,14 +69,14 @@ let
       (mkId "host" "db1")
       (mkId "role" "primary")
     ];
-    parentGraph = scope.edge {
+    parentGraph = scope.graph.edge {
       from = (mkId "host" "db1");
       to = (mkId "env" "prod");
     };
     edgeGraphs = [
       {
         label = "R";
-        graph = scope.edge {
+        graph = scope.graph.edge {
           from = (mkId "host" "db1");
           to = (mkId "role" "primary");
         };
@@ -94,8 +94,8 @@ let
   total = {
     name = "total";
     nodes = [ (mkId "host" "solo") ];
-    parentGraph = scope.vertex (mkId "host" "solo");
-    importGraph = scope.empty;
+    parentGraph = scope.graph.node (mkId "host" "solo");
+    importGraph = scope.graph.empty;
     edgeGraphs = [ ];
     decls = { };
     kindById = { };
@@ -127,7 +127,7 @@ let
       (mkId "host" "a")
       (mkId "host" "b")
     ];
-    parentGraph = scope.edge {
+    parentGraph = scope.graph.edge {
       from = (mkId "host" "a");
       to = (mkId "host" "b");
     };
@@ -152,7 +152,7 @@ let
   referrer = {
     name = "referrer";
     nodes = [ (mkId "host" "w") ];
-    parentGraph = scope.edge {
+    parentGraph = scope.graph.edge {
       from = (mkId "host" "w");
       to = (mkId "env" "prod");
     };
@@ -164,7 +164,7 @@ let
   importer = {
     name = "importer";
     nodes = [ (mkId "host" "a") ];
-    importGraph = scope.edge {
+    importGraph = scope.graph.edge {
       from = (mkId "host" "a");
       to = (mkId "profile" "shared");
     };
@@ -175,7 +175,7 @@ let
     edgeGraphs = [
       {
         label = "X";
-        graph = scope.edge {
+        graph = scope.graph.edge {
           from = (mkId "host" "a");
           to = (mkId "group" "ops");
         };
@@ -189,9 +189,9 @@ let
   graphBorne = {
     name = "graphBorne";
     nodes = [ (mkId "host" "b") ];
-    parentGraph = scope.overlays [
-      (scope.vertex (mkId "host" "a"))
-      (scope.edge {
+    parentGraph = scope.graph.overlays [
+      (scope.graph.node (mkId "host" "a"))
+      (scope.graph.edge {
         from = (mkId "host" "a");
         to = (mkId "host" "b");
       })
@@ -205,7 +205,7 @@ let
   contentDeclared = {
     name = "contentDeclared";
     nodes = [ (mkId "host" "a") ];
-    parentGraph = scope.vertex (mkId "host" "a");
+    parentGraph = scope.graph.node (mkId "host" "a");
     decls = {
       ${mkId "host" "a"} = {
         tier = "base";
@@ -269,25 +269,25 @@ let
   stowawayParent = {
     name = "stowawayParent";
     nodes = [ (mkId "host" "a") ];
-    parentGraph = scope.overlays [
-      (scope.vertex (mkId "host" "a"))
-      (scope.vertex (mkId "host" "stowaway"))
+    parentGraph = scope.graph.overlays [
+      (scope.graph.node (mkId "host" "a"))
+      (scope.graph.node (mkId "host" "stowaway"))
     ];
   };
   stowawayImport = {
     name = "stowawayImport";
     nodes = [ (mkId "host" "a") ];
-    parentGraph = scope.vertex (mkId "host" "a");
-    importGraph = scope.vertex (mkId "profile" "stowaway");
+    parentGraph = scope.graph.node (mkId "host" "a");
+    importGraph = scope.graph.node (mkId "profile" "stowaway");
   };
   stowawayLabelled = {
     name = "stowawayLabelled";
     nodes = [ (mkId "host" "a") ];
-    parentGraph = scope.vertex (mkId "host" "a");
+    parentGraph = scope.graph.node (mkId "host" "a");
     edgeGraphs = [
       {
         label = "S";
-        graph = scope.vertex (mkId "group" "stowaway");
+        graph = scope.graph.node (mkId "group" "stowaway");
       }
     ];
   };
@@ -333,7 +333,7 @@ let
     kindById:
     scope.mkRoots {
       kinds = corpusKinds;
-      parentGraph = scope.vertices corpusIds;
+      parentGraph = scope.graph.nodes corpusIds;
       decls = corpusDecls;
       inherit kindById;
     };
@@ -407,7 +407,7 @@ in
     test-seed-a-different-graph-is-not-equal-under-the-same-predicate = {
       expr =
         asSets merged.parentGraph == asSets (
-          scope.edge {
+          scope.graph.edge {
             from = "x";
             to = "y";
           }
@@ -443,7 +443,7 @@ in
               edgeGraphs = [
                 {
                   label = "P";
-                  graph = scope.edge {
+                  graph = scope.graph.edge {
                     from = (mkId "host" "db1");
                     to = (mkId "env" "prod");
                   };
@@ -693,7 +693,7 @@ in
     };
 
     # ── ONLY `nodes` DECLARES: A GRAPH-BORNE VERTEX IS PRESENCE, NOT DECLARATION ──
-    # A layer can put an id into a graph with `scope.vertex`, and the substrate's node set absorbs
+    # A layer can put an id into a graph with `scope.graph.node`, and the substrate's node set absorbs
     # it — which is precisely why it cannot count as a declaration here: reading it as one would
     # make the refusal agree with every edge it was written to refuse, since the union puts every
     # mentioned endpoint into the vertex set by construction.
@@ -1087,7 +1087,7 @@ in
 
     # ★ CHECKING THE VERTEX SET DOES NOT MAKE IT A DECLARATION, and this is the cell that says so:
     # the SAME contribution with the same graph, the stowaway now declared, reads clean. So the
-    # refusal reads the DECLARATION and not the shape — `scope.vertex` stays a legitimate way to
+    # refusal reads the DECLARATION and not the shape — `scope.graph.node` stays a legitimate way to
     # carry a root, provided some layer declares the id.
     test-control-a-declared-isolated-vertex-passes = {
       expr = contribute.undeclaredGraphVertices [
@@ -1166,7 +1166,7 @@ in
       expected = true;
     };
     # CONTROL against over-refusal, on the suite's own working pair PLUS `total` — whose
-    # `parentGraph` is a genuinely isolated `scope.vertex` over an id it declares. The working pair
+    # `parentGraph` is a genuinely isolated `scope.graph.node` over an id it declares. The working pair
     # alone would not arm this cell: its graphs are all edges, so the endpoint subtraction empties
     # the scan before the declaration is ever consulted, and a check that refused every declared
     # lone vertex would still read clean here. `total` is what makes the absence load-bearing.

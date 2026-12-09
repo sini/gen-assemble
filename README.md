@@ -159,7 +159,7 @@ discriminate this name from the rival it was run against. Contract-naming carrie
   apart is what lets both stand. To *declare* is to say a node is a member, and `nodes` remains
   the only key that does it; a graph's vertex set is a *mention that must be backed by a declaration*.
   Reading a mention as a declaration would make the check agree with every edge it exists to refuse.
-  The consequence is taken with eyes open: `parentGraph = scope.vertex id` for an undeclared id is a
+  The consequence is taken with eyes open: `parentGraph = scope.graph.node id` for an undeclared id is a
   refusal, and the fix is to declare the id. The declared member union is **global**, so one layer may
   relate, or say something about, what another declared, while the diagnostic names the layer whose
   contribution carried it, the edge label or graph or content family, and the missing id. It runs at
@@ -220,7 +220,7 @@ genAssemble.assemble {
     # The members this layer declares. Every id an edge below names must be declared HERE or by
     # another contribution — an undeclared endpoint is refused, naming this layer and the id.
     nodes = [ "host:web1" "host:db1" "env:prod" ];
-    parentGraph = scope.edge {
+    parentGraph = scope.graph.edge {
       from = "host:web1";
       to = "env:prod";
     };
