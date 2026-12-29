@@ -147,6 +147,53 @@ in
       );
     };
 
+    # ── MALFORMED CONTENT LAYERS ──
+    # Two contributions are malformed in each cell: the refusal names the first in declared order.
+    test-a-non-set-decls-names-its-contribution = {
+      expr = forced (
+        genAssemble.unionContributions { } [
+          {
+            name = "good";
+            nodes = [ "a" ];
+            decls.a.x = 1;
+          }
+          {
+            name = "broken";
+            decls = 5;
+          }
+          {
+            name = "later";
+            decls = "text";
+          }
+        ]
+      );
+      expectedError.msg = exactly "gen-assemble: contribution `broken` requires a set for decls";
+    };
+    test-a-non-set-decls-entry-names-its-contribution-and-id = {
+      expr = forced (
+        genAssemble.unionContributions { } [
+          {
+            name = "good";
+            nodes = [ "a" ];
+            decls.a.x = 1;
+          }
+          {
+            name = "absent";
+            decls.a = null;
+          }
+          {
+            name = "bad";
+            decls.a = 5;
+          }
+          {
+            name = "later";
+            decls.a = "text";
+          }
+        ]
+      );
+      expectedError.msg = exactly "gen-assemble: contribution `bad` requires a set for decls.a";
+    };
+
     # ── THE CONTRIBUTION'S PRIOR KEYS ──
     # A contribution declares its members under `nodes` and their kinds under `kindById`, the field
     # `mkRoots` takes. The prior keys are not aliases: each is an unknown key of the closed record,

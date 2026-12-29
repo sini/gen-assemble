@@ -119,16 +119,18 @@ let
   # content folds by positional authority, so a position is a fact about the assembly the caller
   # declared and can act on.
   normalise =
-    position: c:
+    position:
+    c@{
+      decls ? { },
+      ...
+    }:
     let
-      offered = builtins.attrNames c;
-      unknown = prelude.filter (k: !(builtins.elem k contributionKeys)) offered;
-      at = "the contribution at index ${toString position} of the list";
+      unknown = builtins.attrNames (builtins.removeAttrs c contributionKeys);
     in
     if !(c ? name) then
-      throw "gen-assemble: ${at} offers no `name`, and the keys it does offer are ${builtins.toJSON offered}. Every refusal this protocol makes names the contributions it is about, because \"some layer\" is not actionable — so a contribution that cannot be named is refused before it can degrade one."
+      throw "gen-assemble: the contribution at index ${toString position} of the list offers no `name`, and the keys it does offer are ${builtins.toJSON (builtins.attrNames c)}. Every refusal this protocol makes names the contributions it is about, because \"some layer\" is not actionable — so a contribution that cannot be named is refused before it can degrade one."
     else if c.name == "" then
-      throw "gen-assemble: ${at} offers an EMPTY `name`. An empty name is writable and it names nothing, so it carries a refusal's actionability away exactly as an absent one does while reading like a declaration."
+      throw "gen-assemble: the contribution at index ${toString position} of the list offers an EMPTY `name`. An empty name is writable and it names nothing, so it carries a refusal's actionability away exactly as an absent one does while reading like a declaration."
     else if unknown != [ ] then
       throw "gen-assemble: the contribution `${c.name}` offers ${builtins.toJSON unknown}, which this protocol does not carry. The record is total over ${builtins.toJSON contributionKeys}, and an unknown key is refused here rather than dropped, because a dropped key is a layer's content vanishing with nothing said."
     else
@@ -138,7 +140,11 @@ let
         parentGraph = c.parentGraph or scope.graph.empty;
         importGraph = c.importGraph or scope.graph.empty;
         edgeGraphs = c.edgeGraphs or [ ];
-        decls = c.decls or { };
+        decls =
+          if builtins.isAttrs decls then
+            decls
+          else
+            throw "gen-assemble: contribution `${c.name}` requires a set for decls";
         kindById = c.kindById or { };
       };
 
@@ -525,10 +531,17 @@ let
       let
         layers = layersFor id;
       in
-      # A field whose contributions are not records is settled by position alone: last declared
-      # wins, which is the same rule the record fold applies and the only one available to a scalar.
+      # Only kindById admits scalars. Recover the layer name on the refusal path.
       if prelude.any (l: !(builtins.isAttrs l)) layers then
-        builtins.elemAt layers (builtins.length layers - 1)
+        if field == "decls" then
+          let
+            bad = builtins.head (
+              builtins.filter (c: (c.decls.${id} or null) != null && !(builtins.isAttrs c.decls.${id})) cs
+            );
+          in
+          throw "gen-assemble: contribution `${bad.name}` requires a set for decls.${id}"
+        else
+          builtins.elemAt layers (builtins.length layers - 1)
       else
         algebra.record.foldLayers {
           inherit strategies layers;

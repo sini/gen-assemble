@@ -377,6 +377,37 @@ let
 in
 {
   flake.tests.protocol = {
+    test-malformed-declaration-layers = {
+      expr =
+        map
+          (
+            decls:
+            (builtins.tryEval
+              (unionContributions { } [
+                {
+                  name = "first";
+                  nodes = [ "a" ];
+                  inherit decls;
+                }
+                {
+                  name = "second";
+                  nodes = [ "a" ];
+                  decls.a.x = 1;
+                }
+              ]).decls.a
+            ).success
+          )
+          [
+            5
+            { a = 5; }
+            { a.y = 2; }
+          ];
+      expected = [
+        false
+        false
+        true
+      ];
+    };
     # ── The content fold RESPECTS the declared order ──
     # Two layers name one node; the later one wins per field, and nothing is refused.
     test-content-follows-the-declared-order = {
