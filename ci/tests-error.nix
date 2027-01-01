@@ -193,6 +193,49 @@ in
       );
       expectedError.msg = exactly "gen-assemble: contribution `bad` requires a set for decls.a";
     };
+    test-a-non-set-kindById-names-its-contribution = {
+      expr = forced (
+        genAssemble.unionContributions { } [
+          {
+            name = "good";
+            nodes = [ "a" ];
+            kindById.a = "host";
+          }
+          {
+            name = "broken";
+            kindById = 5;
+          }
+          {
+            name = "later";
+            kindById = "text";
+          }
+        ]
+      );
+      expectedError.msg = exactly "gen-assemble: contribution `broken` requires a set for kindById";
+    };
+    test-a-non-set-contribution-at-index-0-names-its-index = {
+      expr = forced (
+        genAssemble.unionContributions { } [
+          5
+          "later"
+        ]
+      );
+      expectedError.msg = exactly "gen-assemble: contribution at index 0 requires a set";
+    };
+    test-a-non-set-contribution-after-valid-names-its-index = {
+      expr = forced (
+        genAssemble.unionContributions { } [
+          {
+            name = "good";
+            nodes = [ "a" ];
+            decls.a.x = 1;
+          }
+          5
+          "later"
+        ]
+      );
+      expectedError.msg = exactly "gen-assemble: contribution at index 1 requires a set";
+    };
 
     # ── THE CONTRIBUTION'S PRIOR KEYS ──
     # A contribution declares its members under `nodes` and their kinds under `kindById`, the field

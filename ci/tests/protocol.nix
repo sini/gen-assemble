@@ -408,6 +408,96 @@ in
         true
       ];
     };
+    # Catchable refusal on non-set `kindById` and non-set contributions, paired with good twins
+    # and laziness controls (an unread sibling `decls` leaf stays unread, and `collisions` does not
+    # force `kindById`).
+    test-malformed-kindById-and-non-set-contributions = {
+      expr =
+        let
+          good = {
+            name = "good";
+            nodes = [
+              "a"
+              "b"
+            ];
+            decls = {
+              a.x = 1;
+              b.x = throw "unread decls.b.x";
+            };
+            kindById.a = "host";
+          };
+          override = {
+            name = "override";
+            nodes = [ "a" ];
+            kindById.a = "service";
+          };
+        in
+        {
+          nonSetKindById =
+            map
+              (
+                kindById:
+                (builtins.tryEval
+                  (unionContributions { } [
+                    good
+                    {
+                      name = "broken";
+                      inherit kindById;
+                    }
+                  ]).kindById.a
+                ).success
+              )
+              [
+                5
+                null
+                { a = "service"; }
+              ];
+          goodTwinKindById =
+            (unionContributions { } [
+              good
+              override
+            ]).kindById.a;
+          lazyUnreadSiblingDecl = (unionContributions { } [ good ]).decls.a.x;
+          lazyCollisionsSkipsKindById = contribute.collisions [
+            {
+              name = "ok";
+              kindById = 5;
+            }
+          ];
+          nonSetContribution = [
+            (builtins.tryEval (unionContributions { } [ 5 ]).decls).success
+            (builtins.tryEval
+              (unionContributions { } [
+                good
+                5
+              ]).decls.a
+            ).success
+            (builtins.tryEval (unionContributions { } [ good ]).decls.a).success
+            (builtins.tryEval
+              (unionContributions { } [
+                good
+                override
+              ]).kindById.a
+            ).success
+          ];
+        };
+      expected = {
+        nonSetKindById = [
+          false
+          false
+          true
+        ];
+        goodTwinKindById = "service";
+        lazyUnreadSiblingDecl = 1;
+        lazyCollisionsSkipsKindById = [ ];
+        nonSetContribution = [
+          false
+          false
+          true
+          true
+        ];
+      };
+    };
     # ── The content fold RESPECTS the declared order ──
     # Two layers name one node; the later one wins per field, and nothing is refused.
     test-content-follows-the-declared-order = {

@@ -119,34 +119,39 @@ let
   # content folds by positional authority, so a position is a fact about the assembly the caller
   # declared and can act on.
   normalise =
-    position:
-    c@{
-      decls ? { },
-      ...
-    }:
-    let
-      unknown = builtins.attrNames (builtins.removeAttrs c contributionKeys);
-    in
-    if !(c ? name) then
-      throw "gen-assemble: the contribution at index ${toString position} of the list offers no `name`, and the keys it does offer are ${builtins.toJSON (builtins.attrNames c)}. Every refusal this protocol makes names the contributions it is about, because \"some layer\" is not actionable — so a contribution that cannot be named is refused before it can degrade one."
-    else if c.name == "" then
-      throw "gen-assemble: the contribution at index ${toString position} of the list offers an EMPTY `name`. An empty name is writable and it names nothing, so it carries a refusal's actionability away exactly as an absent one does while reading like a declaration."
-    else if unknown != [ ] then
-      throw "gen-assemble: the contribution `${c.name}` offers ${builtins.toJSON unknown}, which this protocol does not carry. The record is total over ${builtins.toJSON contributionKeys}, and an unknown key is refused here rather than dropped, because a dropped key is a layer's content vanishing with nothing said."
+    position: c:
+    if !(builtins.isAttrs c) then
+      throw "gen-assemble: contribution at index ${toString position} requires a set"
     else
-      {
-        inherit (c) name;
-        nodes = c.nodes or [ ];
-        parentGraph = c.parentGraph or scope.graph.empty;
-        importGraph = c.importGraph or scope.graph.empty;
-        edgeGraphs = c.edgeGraphs or [ ];
-        decls =
-          if builtins.isAttrs decls then
-            decls
-          else
-            throw "gen-assemble: contribution `${c.name}` requires a set for decls";
+      let
+        unknown = builtins.attrNames (builtins.removeAttrs c contributionKeys);
+        decls = c.decls or { };
         kindById = c.kindById or { };
-      };
+      in
+      if !(c ? name) then
+        throw "gen-assemble: the contribution at index ${toString position} of the list offers no `name`, and the keys it does offer are ${builtins.toJSON (builtins.attrNames c)}. Every refusal this protocol makes names the contributions it is about, because \"some layer\" is not actionable — so a contribution that cannot be named is refused before it can degrade one."
+      else if c.name == "" then
+        throw "gen-assemble: the contribution at index ${toString position} of the list offers an EMPTY `name`. An empty name is writable and it names nothing, so it carries a refusal's actionability away exactly as an absent one does while reading like a declaration."
+      else if unknown != [ ] then
+        throw "gen-assemble: the contribution `${c.name}` offers ${builtins.toJSON unknown}, which this protocol does not carry. The record is total over ${builtins.toJSON contributionKeys}, and an unknown key is refused here rather than dropped, because a dropped key is a layer's content vanishing with nothing said."
+      else
+        {
+          inherit (c) name;
+          nodes = c.nodes or [ ];
+          parentGraph = c.parentGraph or scope.graph.empty;
+          importGraph = c.importGraph or scope.graph.empty;
+          edgeGraphs = c.edgeGraphs or [ ];
+          decls =
+            if builtins.isAttrs decls then
+              decls
+            else
+              throw "gen-assemble: contribution `${c.name}` requires a set for decls";
+          kindById =
+            if builtins.isAttrs kindById then
+              kindById
+            else
+              throw "gen-assemble: contribution `${c.name}` requires a set for kindById";
+        };
 
   # THE DECLARED MEMBER SET, CARRIED INTO THE SHAPE. One isolated vertex per declared id, overlaid —
   # so combining the declarations of several layers IS the graph monoid's own overlay, and the SET
