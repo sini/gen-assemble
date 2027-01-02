@@ -110,7 +110,9 @@ discriminate this name from the rival it was run against. Contract-naming carrie
   belongs to the sole evaluator, and limb 3 of the membership criterion is exactly this line.
 
 - **Shape and content obey opposite disciplines, and merging them is the design error.** Graph shape
-  combines by a **commutative, associative, idempotent** union and must not depend on arrival order.
+  (declared `nodes` and unlabelled edge overlays; labelled dimensions refuse duplicate layer claims
+  below) combines by a **commutative, associative, idempotent** union and must not depend on arrival
+  order.
   Content arrives as an **ordered contribution list** and folds by **positional authority** — so two
   layers contributing content for one node are handed over in the declared order, not refused.
 
